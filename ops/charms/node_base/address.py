@@ -2,6 +2,7 @@
 
 import ipaddress
 import ops
+import logging
 
 from typing import Union, List, Literal, overload
 
@@ -9,7 +10,7 @@ from typing import Union, List, Literal, overload
 _Address = Union[ipaddress.IPv4Address, ipaddress.IPv6Address]
 _Networks = Union[ipaddress.IPv4Network, ipaddress.IPv6Network]
 _AddressList = List[_Address]
-
+log = logging.getLogger(__name__)
 
 def _by_ver(addresses: _AddressList, version: int) -> _AddressList:
     """Filter addresses by IP version.
@@ -65,7 +66,9 @@ def by_relation(
     """Get a sorted list of unique cluster ip addresses.
 
     This method retrieves the ingress addresses from the binding if available.
-    If no binding is found, it falls back to the relation data.
+    If no binding is found, it falls back to the ingress-address in the
+    relation data. If neither provides an address, it logs a warning and
+    returns an empty list.
     It filters out duplicate addresses and sorts them ordering
     IPv4 addresses then IPv6 addresses.
 
@@ -80,9 +83,11 @@ def by_relation(
     if not addresses and (rel := charm.model.get_relation(relation)):
         unit_data = rel.data[charm.model.unit]
         egress_subnet = unit_data.get("egress-subnets")
-        address = unit_data.get("ingress-address") or unit_data.get("private-address")
+        address = unit_data.get("ingress-address") 
         addresses = [address] if address else []
         egress_subnets = [egress_subnet] if egress_subnet else []
+    if not addresses:
+        log.warning("No address found for relation %s", relation)
     egress_subnets = [ipaddress.ip_network(addr) for addr in egress_subnets]
     uniq = {ipaddress.ip_address(addr) for addr in addresses}
 

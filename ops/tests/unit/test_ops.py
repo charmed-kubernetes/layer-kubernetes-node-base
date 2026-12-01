@@ -235,9 +235,9 @@ def test_raise_invalid_label(subprocess_run, harness, label_maker):
         (
             [],
             {"private-address": "10.2.3.4", "egress-subnets": "10.0.0.0/8"},
-            ["10.2.3.4"],
-            ["10.2.3.4"],
-        ),  # by unit data private-address and egress-subnets
+            [],
+            [],
+        ),  # private-address alone is ignored
         (
             ["10.2.3.4"],
             {},
@@ -284,7 +284,7 @@ def test_raise_invalid_label(subprocess_run, harness, label_maker):
     ],
     ids=[
         "by-unit-data-ingress",
-        "by-unit-data-private",
+        "by-unit-data-private-ignored",
         "single-bind-address",
         "multiple-bind-addresses",
         "multiple-bind-sorted-by-egress-subnet-then-numerically",
