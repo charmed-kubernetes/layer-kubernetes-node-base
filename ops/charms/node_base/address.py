@@ -12,6 +12,7 @@ _Networks = Union[ipaddress.IPv4Network, ipaddress.IPv6Network]
 _AddressList = List[_Address]
 log = logging.getLogger(__name__)
 
+
 def _by_ver(addresses: _AddressList, version: int) -> _AddressList:
     """Filter addresses by IP version.
 
@@ -83,7 +84,7 @@ def by_relation(
     if not addresses and (rel := charm.model.get_relation(relation)):
         unit_data = rel.data[charm.model.unit]
         egress_subnet = unit_data.get("egress-subnets")
-        address = unit_data.get("ingress-address") 
+        address = unit_data.get("ingress-address")
         addresses = [address] if address else []
         egress_subnets = [egress_subnet] if egress_subnet else []
     if not addresses:
