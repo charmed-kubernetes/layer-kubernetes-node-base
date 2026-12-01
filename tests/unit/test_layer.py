@@ -13,16 +13,16 @@ class TestNodeLabels:
 
         hc = mock.Mock()
         hc.side_effect = lambda k=None: self.config[k] if k else self.config
-        monkeypatch.setattr(hookenv, "config", hc)
+        monkeypatch.setattr(hookenv, "config", hc, raising=False)
 
         self.hook_log = mock.Mock()
-        monkeypatch.setattr(hookenv, "log", self.hook_log)
+        monkeypatch.setattr(hookenv, "log", self.hook_log, raising=False)
 
         han = mock.Mock(return_value="kubernetes-control-plane2")
-        monkeypatch.setattr(hookenv, "service_name", han)
+        monkeypatch.setattr(hookenv, "service_name", han, raising=False)
 
         hcn = mock.Mock(return_value="kubernetes-control-plane")
-        monkeypatch.setattr(hookenv, "charm_name", hcn)
+        monkeypatch.setattr(hookenv, "charm_name", hcn, raising=False)
 
         gnn = mock.Mock(return_value="the-node")
         monkeypatch.setattr(kubernetes_node_base, "get_node_name", gnn)
